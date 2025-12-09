@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Number Guessing Game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box;font-family:"Segoe UI",sans-serif}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+}
+
+.game-container{
+    position:relative;
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(12px);
+    padding:30px;
+    width:360px;
+    border-radius:16px;
+    box-shadow:0 20px 40px rgba(0,0,0,0.25);
+    text-align:center;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin-top:15px;
+    border-radius:10px;
+    border:none;
+    font-size:16px;
+    text-align:center;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border-radius:10px;
+    border:none;
+    font-size:16px;
+    cursor:pointer;
+    background:#00e6e6;
+    font-weight:bold;
+}
+
+.message{margin-top:10px;font-weight:bold}
+.attempts{margin-top:8px;color:#ffeb3b}
+
+.progress{
+    height:8px;
+    background:rgba(255,255,255,0.25);
+    border-radius:10px;
+    margin-top:10px;
+    overflow:hidden;
+}
+.progress-bar{
+    height:100%;
+    width:100%;
+    background:#00ff88;
+}
+
+.history-box{
+    margin-top:12px;
+    padding:8px;
+    background:rgba(255,255,255,0.1);
+    border-radius:10px;
+    text-align:left;
+    font-size:14px;
+}
+.guess-item{
+    display:inline-block;
+    background:rgba(0,0,0,0.3);
+    padding:4px 7px;
+    margin:3px;
+    border-radius:6px;
+}
+
+/* FULL SCREEN RESULT */
+.result-screen{
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,0.65);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    border-radius:16px;
+}
+
+.result-box{
+    background:rgba(255,255,255,0.15);
+    padding:30px;
+    border-radius:16px;
+}
+
+.win{font-size:32px;color:#00ff88;font-weight:bold}
+.lose{font-size:28px;color:#ff5252;font-weight:bold}
+</style>
+</head>
+
+<body>
+
+<div class="game-container">
+
+<h2>🎯 Guess the Number</h2>
+<p>Between 1 and 100</p>
+
+<input id="guess" type="number" placeholder="Type & press Enter">
+<button onclick="checkGuess()">Submit</button>
+
+<div class="message" id="message"></div>
+<div class="attempts" id="attemptsText">Attempts left: 10</div>
+
+<div class="progress">
+    <div class="progress-bar" id="progress"></div>
+</div>
+
+<div class="history-box">
+    <strong>Your guesses:</strong><br>
+    <div id="history"></div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div class="result-screen" id="resultScreen">
+    <div class="result-box" id="resultBox"></div>
+</div>
+
+</div>
+
+<script>
+let number, attempts, gameOver=false;
+const input=document.getElementById("guess");
+const msg=document.getElementById("message");
+const attemptsText=document.getElementById("attemptsText");
+const progress=document.getElementById("progress");
+const history=document.getElementById("history");
+const screen=document.getElementById("resultScreen");
+const box=document.getElementById("resultBox");
+
+function startGame(){
+    number=Math.floor(Math.random()*100)+1;
+    attempts=10;
+    gameOver=false;
+    msg.textContent="";
+    attemptsText.textContent="Attempts left: 10";
+    progress.style.width="100%";
+    history.innerHTML="";
+    screen.style.display="none";
+    input.disabled=false;
+    input.value="";
+    input.focus();
+}
+
+function checkGuess(){
+    if(gameOver) return;
+
+    const guess=Number(input.value);
+    if(!Number.isInteger(guess)) return;
+
+    const span=document.createElement("span");
+    span.className="guess-item";
+    span.textContent=guess;
+    history.appendChild(span);
+
+    attempts--;
+    attemptsText.textContent=`Attempts left: ${attempts}`;
+    progress.style.width=(attempts/10)*100+"%";
+
+    if(guess===number){
+        endGame(true);
+    }else if(attempts===0){
+        endGame(false);
+    }else{
+        msg.textContent=guess<number?"📉 Too high":"📈 Too low";
+    }
+
+    input.value="";
+}
+
+function endGame(win){
+    gameOver=true;
+    input.disabled=true;
+    screen.style.display="flex";
+
+    if(win){
+        box.innerHTML=`
+            <div class="win">🎉 CONGRATULATIONS 🎉</div>
+            <p>You guessed it!</p>
+            <button onclick="startGame()">Restart</button>
+        `;
+    }else{
+        box.innerHTML=`
+            <div class="lose">❌ GAME OVER ❌</div>
+            <p>Correct Number: <b>${number}</b></p>
+            <button onclick="startGame()">Restart</button>
+        `;
+    }
+}
+
+input.addEventListener("keydown",e=>{
+    if(e.key==="Enter") checkGuess();
+});
+
+startGame();
+</script>
+
+</body>
+</html>
